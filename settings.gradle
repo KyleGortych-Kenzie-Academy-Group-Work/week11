@@ -1,0 +1,3 @@
+rootProject.name = 'ata-week11'
+include ':Utilities'
+include ':GroupWork:DiscussionCLI'

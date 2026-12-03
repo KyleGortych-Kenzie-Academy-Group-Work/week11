@@ -4,17 +4,32 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
-  checks: write
-  actions: read
   contents: read
 
 jobs:
-  build:
-    name: Autograding
+  test:
+    name: Tests
     runs-on: ubuntu-latest
-    if: github.actor != 'github-classroom[bot]'
     steps:
       - uses: actions/checkout@v4
-      - uses: education/autograding@v1
+
+      # Gradle 7.0.x/7.2 cannot run on the runner's default JDK (17+), so pin 11.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: chmod +x gradlew
+
+      - name: groupwork-discussioncli-test
+        if: ${{ !cancelled() }}
+        run: ./gradlew groupwork-discussioncli-test
+        timeout-minutes: 10
